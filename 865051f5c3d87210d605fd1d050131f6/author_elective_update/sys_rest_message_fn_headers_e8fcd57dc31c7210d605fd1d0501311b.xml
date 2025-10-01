@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="sys_rest_message_fn_headers">
+    <sys_rest_message_fn_headers action="DELETE">
+        <name>Body</name>
+        <rest_message_function display_value="">83acdd7dc31c7210d605fd1d05013172</rest_message_function>
+        <sys_class_name>sys_rest_message_fn_headers</sys_class_name>
+        <sys_created_by>Juan_3444</sys_created_by>
+        <sys_created_on>2025-09-30 20:34:50</sys_created_on>
+        <sys_id>e8fcd57dc31c7210d605fd1d0501311b</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name>Body</sys_name>
+        <sys_package display_value="inet_integra_helix" source="865051f5c3d87210d605fd1d050131f6">865051f5c3d87210d605fd1d050131f6</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="inet_integra_helix">865051f5c3d87210d605fd1d050131f6</sys_scope>
+        <sys_update_name>sys_rest_message_fn_headers_e8fcd57dc31c7210d605fd1d0501311b</sys_update_name>
+        <sys_updated_by>Juan_3444</sys_updated_by>
+        <sys_updated_on>2025-09-30 20:34:50</sys_updated_on>
+        <value>{
+  "values": {
+    "number": "${v_number}",
+    "short_description": "${v_short_desc}",
+    "sys_id": "${v_sys_id}"
+  }
+}</value>
+    </sys_rest_message_fn_headers>
+    <sys_update_version action="INSERT_OR_UPDATE">
+        <action>DELETE</action>
+        <application display_value="inet_integra_helix">865051f5c3d87210d605fd1d050131f6</application>
+        <file_path/>
+        <instance_id>ace474061b723190c84543f4bd4bcb61</instance_id>
+        <instance_name>dev229526</instance_name>
+        <name>sys_rest_message_fn_headers_e8fcd57dc31c7210d605fd1d0501311b</name>
+        <payload><![CDATA[<?xml version="1.0" encoding="UTF-8"?><record_update table="sys_rest_message_fn_headers"><sys_rest_message_fn_headers action="INSERT_OR_UPDATE"><name>Body</name><rest_message_function display_value="">83acdd7dc31c7210d605fd1d05013172</rest_message_function><sys_class_name>sys_rest_message_fn_headers</sys_class_name><sys_created_by>Juan_3444</sys_created_by><sys_created_on>2025-09-30 20:34:50</sys_created_on><sys_id>e8fcd57dc31c7210d605fd1d0501311b</sys_id><sys_mod_count>0</sys_mod_count><sys_name>Body</sys_name><sys_package display_value="inet_integra_helix" source="865051f5c3d87210d605fd1d050131f6">865051f5c3d87210d605fd1d050131f6</sys_package><sys_policy/><sys_scope display_value="inet_integra_helix">865051f5c3d87210d605fd1d050131f6</sys_scope><sys_update_name>sys_rest_message_fn_headers_e8fcd57dc31c7210d605fd1d0501311b</sys_update_name><sys_updated_by>Juan_3444</sys_updated_by><sys_updated_on>2025-09-30 20:34:50</sys_updated_on><value>{
+  "values": {
+    "number": "${v_number}",
+    "short_description": "${v_short_desc}",
+    "sys_id": "${v_sys_id}"
+  }
+}</value></sys_rest_message_fn_headers></record_update>]]></payload>
+        <payload_hash>459492642</payload_hash>
+        <record_name>Body</record_name>
+        <reverted_from/>
+        <source>f7d674bfbdb222104f34afdd794b6a8b</source>
+        <source_table>sys_update_set</source_table>
+        <state>previous</state>
+        <sys_created_by>Juan_3444</sys_created_by>
+        <sys_created_on>2025-09-30 20:34:50</sys_created_on>
+        <sys_id>3d8dd5fdc31c7210d605fd1d050131f7</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_recorded_at>1999c55c54b0000001</sys_recorded_at>
+        <sys_updated_by>Juan_3444</sys_updated_by>
+        <sys_updated_on>2025-09-30 20:34:50</sys_updated_on>
+        <type>HTTP Headers</type>
+        <update_guid>318dd5fd4d1c7210ca34094625969df7</update_guid>
+        <update_guid_history>318dd5fd4d1c7210ca34094625969df7:459492642</update_guid_history>
+    </sys_update_version>
+    <sys_metadata_delete action="INSERT_OR_UPDATE">
+        <sys_audit_delete/>
+        <sys_class_name>sys_metadata_delete</sys_class_name>
+        <sys_created_by>Juan_3444</sys_created_by>
+        <sys_created_on>2025-09-30 20:51:40</sys_created_on>
+        <sys_db_object display_value="" name="sys_rest_message_fn_headers">sys_rest_message_fn_headers</sys_db_object>
+        <sys_id>750a5c288acd4b27bb8bceb6b7159ef1</sys_id>
+        <sys_metadata>e8fcd57dc31c7210d605fd1d0501311b</sys_metadata>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name>Body</sys_name>
+        <sys_package display_value="inet_integra_helix" source="865051f5c3d87210d605fd1d050131f6">865051f5c3d87210d605fd1d050131f6</sys_package>
+        <sys_parent display_value="inet_crea_ticket">83acdd7dc31c7210d605fd1d05013172</sys_parent>
+        <sys_policy/>
+        <sys_scope display_value="inet_integra_helix">865051f5c3d87210d605fd1d050131f6</sys_scope>
+        <sys_scope_delete display_value="">078e0f23d80943b881dcd2046dbfeb90</sys_scope_delete>
+        <sys_update_name>sys_rest_message_fn_headers_e8fcd57dc31c7210d605fd1d0501311b</sys_update_name>
+        <sys_update_version display_value="sys_rest_message_fn_headers_e8fcd57dc31c7210d605fd1d0501311b">3d8dd5fdc31c7210d605fd1d050131f7</sys_update_version>
+        <sys_updated_by>Juan_3444</sys_updated_by>
+        <sys_updated_on>2025-09-30 20:51:40</sys_updated_on>
+    </sys_metadata_delete>
+</record_update>

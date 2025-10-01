@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="sys_rest_message_fn">
+    <sys_rest_message_fn action="INSERT_OR_UPDATE">
+        <authentication_type>no_authentication</authentication_type>
+        <basic_auth_password/>
+        <basic_auth_profile/>
+        <basic_auth_user/>
+        <content>{&#13;
+  "values": {&#13;
+    "number": "${v_number}",&#13;
+    "short_description": "${v_short_desc}",&#13;
+    "sys_id": "${v_sys_id}"&#13;
+  }&#13;
+}</content>
+        <function_name>inet_crea_ticket</function_name>
+        <http_method>post</http_method>
+        <lock>false</lock>
+        <oauth2_profile/>
+        <protocol_name/>
+        <qualified_name>inet_helix_token [ inet_crea_ticket ]</qualified_name>
+        <rest_endpoint>https://inetum-dev-restapi.onbmc.com/api/arsys/v1/entry/${v_form}</rest_endpoint>
+        <rest_message display_value="inet_helix_token">9f8ad9f9c31c7210d605fd1d0501312e</rest_message>
+        <sys_class_name>sys_rest_message_fn</sys_class_name>
+        <sys_created_by>Juan_3444</sys_created_by>
+        <sys_created_on>2025-09-30 20:34:50</sys_created_on>
+        <sys_id>83acdd7dc31c7210d605fd1d05013172</sys_id>
+        <sys_mod_count>3</sys_mod_count>
+        <sys_name>inet_crea_ticket</sys_name>
+        <sys_package display_value="inet_integra_helix" source="865051f5c3d87210d605fd1d050131f6">865051f5c3d87210d605fd1d050131f6</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="inet_integra_helix">865051f5c3d87210d605fd1d050131f6</sys_scope>
+        <sys_update_name>sys_rest_message_fn_83acdd7dc31c7210d605fd1d05013172</sys_update_name>
+        <sys_updated_by>Juan_3444</sys_updated_by>
+        <sys_updated_on>2025-09-30 21:23:56</sys_updated_on>
+        <use_basic_auth>false</use_basic_auth>
+        <use_mid_server/>
+        <use_mutual_auth>false</use_mutual_auth>
+    </sys_rest_message_fn>
+</record_update>

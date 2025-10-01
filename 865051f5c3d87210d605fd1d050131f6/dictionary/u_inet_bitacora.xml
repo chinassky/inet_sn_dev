@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?><database>
+    <element db_object_id="fafa3131c3dc7210d605fd1d050131ea" label="inet_bitacora" max_length="40" name="u_inet_bitacora" type="collection">
+        <element label="sysid" max_length="200" name="u_sysid" type="string"/>
+        <element label="requestid" max_length="100" name="u_requestid" type="script"/>
+        <element label="Descripcion" max_length="1000" name="u_descripcion" type="string"/>
+        <element label="response body" max_length="500" name="u_response_body" type="string"/>
+        <element label="Incidente" max_length="100" name="u_incidente" type="string"/>
+    </element>
+</database>

@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="sys_rest_message_fn_parameters">
+    <sys_rest_message_fn_parameters action="INSERT_OR_UPDATE">
+        <name>v_auth</name>
+        <rest_message_function display_value="inet_crea_ticket">83acdd7dc31c7210d605fd1d05013172</rest_message_function>
+        <sys_class_name>sys_rest_message_fn_parameters</sys_class_name>
+        <sys_created_by>Juan_3444</sys_created_by>
+        <sys_created_on>2025-09-30 20:34:56</sys_created_on>
+        <sys_id>1f8d55bdc31c7210d605fd1d05013188</sys_id>
+        <sys_mod_count>1</sys_mod_count>
+        <sys_name>v_auth</sys_name>
+        <sys_package display_value="inet_integra_helix" source="865051f5c3d87210d605fd1d050131f6">865051f5c3d87210d605fd1d050131f6</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="inet_integra_helix">865051f5c3d87210d605fd1d050131f6</sys_scope>
+        <sys_update_name>sys_rest_message_fn_parameters_1f8d55bdc31c7210d605fd1d05013188</sys_update_name>
+        <sys_updated_by>Juan_3444</sys_updated_by>
+        <sys_updated_on>2025-09-30 20:36:29</sys_updated_on>
+        <type>string</type>
+        <value>eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIhPSF7ZW5jfSE9IUFBQUFETEVpaWU3NGRTcldJQ2xLWkxtSGJVbmwvakljYXpqQnVYOVdIelAzQmlRVHl5Wk0xZz09IiwiX2xvY2FsZUxhbmd1YWdlIjoiZW4iLCJuYmYiOjE3NTkyNjM5OTIsImlzcyI6InBsYXRmb3JtLWludC0wLnBsYXRmb3JtLWludCIsIl9sb2NhbGVDb3VudHJ5IjoiVVMiLCJfYXV0aFN0cmluZyI6IiE9IXtlbmN9IT0hQUFBQURMRWlpZTc0ZFNyV0lDbEtaUHNvTXd5NnI3clg2cHFtU3c2b2FHRT0iLCJleHAiOjE3NTkyOTI5MTIsIl9jYWNoZUlkIjozMDAzODk4LCJpYXQiOjE3NTkyNjQxMTIsImp0aSI6IklER0hXR1ZEQkFHWTFBVEQ1RVZLVEQ1RVZLOVkzVCIsIl9hYnNvbHV0ZUV4cGlyYXRpb25UaW1lIjoxNzU5MzUwNTEyfQ.mVca8KE9jaHo8MwEVpKqHV0poJWLaVGx7HsBcZWYGp4</value>
+    </sys_rest_message_fn_parameters>
+</record_update>

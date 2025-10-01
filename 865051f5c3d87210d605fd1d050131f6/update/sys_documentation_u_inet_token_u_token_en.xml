@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update>
+    <sys_documentation element="u_token" label="Token" language="en" table="u_inet_token">
+        <sys_documentation action="INSERT_OR_UPDATE">
+            <element>u_token</element>
+            <help/>
+            <hint/>
+            <label>Token</label>
+            <language>en</language>
+            <name>u_inet_token</name>
+            <plural>Tokens</plural>
+            <sys_class_name>sys_documentation</sys_class_name>
+            <sys_created_by>Juan_3444</sys_created_by>
+            <sys_created_on>2025-09-30 19:39:39</sys_created_on>
+            <sys_mod_count>0</sys_mod_count>
+            <sys_name>Token</sys_name>
+            <sys_package display_value="inet_integra_helix" source="865051f5c3d87210d605fd1d050131f6">865051f5c3d87210d605fd1d050131f6</sys_package>
+            <sys_policy/>
+            <sys_scope display_value="inet_integra_helix">865051f5c3d87210d605fd1d050131f6</sys_scope>
+            <sys_update_name>sys_documentation_u_inet_token_u_token_en</sys_update_name>
+            <sys_updated_by>Juan_3444</sys_updated_by>
+            <sys_updated_on>2025-09-30 19:39:39</sys_updated_on>
+            <url/>
+            <url_target/>
+        </sys_documentation>
+    </sys_documentation>
+</record_update>

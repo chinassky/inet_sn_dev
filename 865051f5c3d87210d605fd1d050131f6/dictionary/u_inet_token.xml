@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="UTF-8"?><database>
+    <element db_object_id="1de01931c31c7210d605fd1d05013177" label="Inet_token" max_length="40" name="u_inet_token" type="collection">
+        <element attributes="edge_encryption_enabled=true" label="Token" max_length="500" name="u_token" type="string"/>
+    </element>
+</database>

@@ -1,0 +1,136 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update sys_domain="global" table="sys_script">
+    <sys_script action="INSERT_OR_UPDATE">
+        <abort_action>false</abort_action>
+        <access>package_private</access>
+        <action_delete>false</action_delete>
+        <action_insert>true</action_insert>
+        <action_query>false</action_query>
+        <action_update>false</action_update>
+        <active>true</active>
+        <add_message>false</add_message>
+        <advanced>true</advanced>
+        <change_fields>false</change_fields>
+        <client_callable>false</client_callable>
+        <collection>incident</collection>
+        <condition/>
+        <description/>
+        <execute_function>false</execute_function>
+        <filter_condition/>
+        <is_rest>false</is_rest>
+        <message/>
+        <name>inet_envia_inc_helix</name>
+        <order>100</order>
+        <priority>100</priority>
+        <rest_method/>
+        <rest_method_text/>
+        <rest_service/>
+        <rest_service_text/>
+        <rest_variables/>
+        <role_conditions/>
+        <script><![CDATA[(function executeRule(current, previous) {
+  try {
+    // --- 0) Credenciales seguras desde System Properties ---
+    var helixUser = gs.getProperty('inet.helix.user') || '';
+    var helixPass = gs.getProperty('inet.helix.pass') || '';
+    if (!helixUser || !helixPass) {
+      insertBitacora(current, '', 'Faltan properties inet.helix.user / inet.helix.pass', current.short_description);
+      return;
+    }
+
+    // --- 1) Login a Helix (form-urlencoded) ---
+    var tok = new sn_ws.RESTMessageV2('inet_helix_token', 'Remedy dev token');
+    tok.setStringParameterNoEscape('v_user', helixUser);
+    tok.setStringParameterNoEscape('v_pass', helixPass);
+    var tokRes = tok.execute();
+    var tokStatus = tokRes.getStatusCode();
+    var token = (tokRes.getBody() || '').trim();
+
+    if (tokStatus !== 200 || !token) {
+      var err = 'Error obteniendo token (status=' + tokStatus + '): ' + tokRes.getBody();
+      insertBitacora(current, '', err, current.short_description);
+      return;
+    }
+
+    // --- 2) Preparar campos a enviar ---
+    var incNumber = String(current.number);
+    var incSysId  = String(current.sys_id);
+
+    // Normaliza y acota short_description (evita newlines y largos excesivos)
+    var desc = (current.short_description || '').toString().replace(/[\r\n]+/g, ' ').trim();
+    if (desc.length > 255) desc = desc.substring(0, 255);
+
+    // --- 3) Crear ticket en Helix (number + sys_id + short_description) ---
+    var cre = new sn_ws.RESTMessageV2('inet_helix_token', 'inet_crea_ticket');
+    cre.setStringParameterNoEscape('v_auth', token);
+    cre.setStringParameterNoEscape('v_form', 'INET:FS_TicketForm');
+    cre.setStringParameterNoEscape('v_number', incNumber);
+    cre.setStringParameterNoEscape('v_sys_id', incSysId);
+    cre.setStringParameterNoEscape('v_short_desc', desc);
+
+    var creRes = cre.execute();
+    var creStatus = creRes.getStatusCode();
+    var creBody = creRes.getBody() || '';
+
+    // --- 4) Parsear Request ID (si viene) ---
+    var requestId = '';
+    try {
+      var j = JSON.parse(creBody);
+      if (j && j.values && j.values['Request ID'])
+        requestId = String(j.values['Request ID']);
+    } catch (ignore) { /* respuesta no JSON; se guarda completa en bitácora */ }
+
+    // --- 5) Registrar en bitácora (incluye response completo) ---
+    insertBitacora(current, requestId, creBody, desc);
+
+  } catch (ex) {
+    insertBitacora(current, '', 'Excepción: ' + ex.message, current.short_description);
+  }
+
+  // Helper: inserta registro en u_inet_bitacora
+  function insertBitacora(inc, reqId, resp, descVal) {
+    try {
+      var gr = new GlideRecord('u_inet_bitacora');
+      gr.initialize();
+      gr.u_incidente     = String(inc.number);             // INC00...
+      gr.u_sysid         = String(inc.sys_id);             // GUID
+      gr.u_requestid     = reqId || '';
+      gr.u_descripcion   = (descVal || '').toString().substring(0, 255);
+      gr.u_response_body = resp || '';
+      gr.insert();
+    } catch (e) {
+      gs.error('[INET BR→Helix] Error insertando bitácora: ' + e.message);
+    }
+  }
+})(current, previous);
+]]></script>
+        <sys_class_name>sys_script</sys_class_name>
+        <sys_created_by>Juan_3444</sys_created_by>
+        <sys_created_on>2025-09-30 22:35:21</sys_created_on>
+        <sys_domain>global</sys_domain>
+        <sys_domain_path>/</sys_domain_path>
+        <sys_id>17a839fdc39c7210d605fd1d05013150</sys_id>
+        <sys_mod_count>6</sys_mod_count>
+        <sys_name>inet_envia_inc_helix</sys_name>
+        <sys_overrides/>
+        <sys_package display_value="inet_integra_helix" source="865051f5c3d87210d605fd1d050131f6">865051f5c3d87210d605fd1d050131f6</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="inet_integra_helix">865051f5c3d87210d605fd1d050131f6</sys_scope>
+        <sys_update_name>sys_script_17a839fdc39c7210d605fd1d05013150</sys_update_name>
+        <sys_updated_by>Juan_3444</sys_updated_by>
+        <sys_updated_on>2025-09-30 23:39:31</sys_updated_on>
+        <template/>
+        <when>async_always</when>
+    </sys_script>
+    <sys_translated_text action="delete_multiple" query="documentkey=17a839fdc39c7210d605fd1d05013150"/>
+    <sys_es_latest_script action="INSERT_OR_UPDATE">
+        <id>17a839fdc39c7210d605fd1d05013150</id>
+        <sys_created_by>Juan_3444</sys_created_by>
+        <sys_created_on>2025-09-30 22:41:48</sys_created_on>
+        <sys_id>799a3131c3dc7210d605fd1d050131fc</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_updated_by>Juan_3444</sys_updated_by>
+        <sys_updated_on>2025-09-30 22:41:48</sys_updated_on>
+        <table>sys_script</table>
+        <use_es_latest>false</use_es_latest>
+    </sys_es_latest_script>
+</record_update>

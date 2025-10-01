@@ -1,0 +1,99 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update>
+    <sys_ui_section caption="" section_id="168e75b5c3dc7210d605fd1d050131ac" sys_domain="global" table="u_inet_bitacora" version="3" view="">
+        <sys_ui_element action="INSERT_OR_UPDATE">
+            <element>u_incidente</element>
+            <position>0</position>
+            <sys_created_by>Juan_3444</sys_created_by>
+            <sys_created_on>2025-09-30 22:59:03</sys_created_on>
+            <sys_id>9a8ef1f5c3dc7210d605fd1d050131a5</sys_id>
+            <sys_mod_count>0</sys_mod_count>
+            <sys_ui_formatter/>
+            <sys_ui_section caption="NULL" display_value="" name="u_inet_bitacora" sys_domain="global" view="Default view">168e75b5c3dc7210d605fd1d050131ac</sys_ui_section>
+            <sys_updated_by>Juan_3444</sys_updated_by>
+            <sys_updated_on>2025-09-30 22:59:03</sys_updated_on>
+            <sys_user/>
+            <type/>
+        </sys_ui_element>
+        <sys_ui_element action="INSERT_OR_UPDATE">
+            <element>u_sysid</element>
+            <position>1</position>
+            <sys_created_by>Juan_3444</sys_created_by>
+            <sys_created_on>2025-09-30 22:59:03</sys_created_on>
+            <sys_id>968ef1f5c3dc7210d605fd1d050131a6</sys_id>
+            <sys_mod_count>0</sys_mod_count>
+            <sys_ui_formatter/>
+            <sys_ui_section caption="NULL" display_value="" name="u_inet_bitacora" sys_domain="global" view="Default view">168e75b5c3dc7210d605fd1d050131ac</sys_ui_section>
+            <sys_updated_by>Juan_3444</sys_updated_by>
+            <sys_updated_on>2025-09-30 22:59:03</sys_updated_on>
+            <sys_user/>
+            <type/>
+        </sys_ui_element>
+        <sys_ui_element action="INSERT_OR_UPDATE">
+            <element>u_descripcion</element>
+            <position>2</position>
+            <sys_created_by>Juan_3444</sys_created_by>
+            <sys_created_on>2025-09-30 22:59:03</sys_created_on>
+            <sys_id>1e8ef1f5c3dc7210d605fd1d050131a6</sys_id>
+            <sys_mod_count>0</sys_mod_count>
+            <sys_ui_formatter/>
+            <sys_ui_section caption="NULL" display_value="" name="u_inet_bitacora" sys_domain="global" view="Default view">168e75b5c3dc7210d605fd1d050131ac</sys_ui_section>
+            <sys_updated_by>Juan_3444</sys_updated_by>
+            <sys_updated_on>2025-09-30 22:59:03</sys_updated_on>
+            <sys_user/>
+            <type/>
+        </sys_ui_element>
+        <sys_ui_element action="INSERT_OR_UPDATE">
+            <element>u_requestid</element>
+            <position>3</position>
+            <sys_created_by>Juan_3444</sys_created_by>
+            <sys_created_on>2025-09-30 22:59:03</sys_created_on>
+            <sys_id>928ef1f5c3dc7210d605fd1d050131a7</sys_id>
+            <sys_mod_count>0</sys_mod_count>
+            <sys_ui_formatter/>
+            <sys_ui_section caption="NULL" display_value="" name="u_inet_bitacora" sys_domain="global" view="Default view">168e75b5c3dc7210d605fd1d050131ac</sys_ui_section>
+            <sys_updated_by>Juan_3444</sys_updated_by>
+            <sys_updated_on>2025-09-30 22:59:03</sys_updated_on>
+            <sys_user/>
+            <type/>
+        </sys_ui_element>
+        <sys_ui_element action="INSERT_OR_UPDATE">
+            <element>u_response_body</element>
+            <position>4</position>
+            <sys_created_by>Juan_3444</sys_created_by>
+            <sys_created_on>2025-09-30 22:59:03</sys_created_on>
+            <sys_id>1a8ef1f5c3dc7210d605fd1d050131a7</sys_id>
+            <sys_mod_count>0</sys_mod_count>
+            <sys_ui_formatter/>
+            <sys_ui_section caption="NULL" display_value="" name="u_inet_bitacora" sys_domain="global" view="Default view">168e75b5c3dc7210d605fd1d050131ac</sys_ui_section>
+            <sys_updated_by>Juan_3444</sys_updated_by>
+            <sys_updated_on>2025-09-30 22:59:03</sys_updated_on>
+            <sys_user/>
+            <type/>
+        </sys_ui_element>
+        <sys_ui_section action="INSERT_OR_UPDATE">
+            <caption/>
+            <header>false</header>
+            <name>u_inet_bitacora</name>
+            <roles/>
+            <sys_class_name>sys_ui_section</sys_class_name>
+            <sys_created_by>Juan_3444</sys_created_by>
+            <sys_created_on>2025-09-30 22:59:03</sys_created_on>
+            <sys_domain>global</sys_domain>
+            <sys_domain_path>/</sys_domain_path>
+            <sys_id>168e75b5c3dc7210d605fd1d050131ac</sys_id>
+            <sys_mod_count>0</sys_mod_count>
+            <sys_name>u_inet_bitacora</sys_name>
+            <sys_overrides/>
+            <sys_package display_value="inet_integra_helix" source="865051f5c3d87210d605fd1d050131f6">865051f5c3d87210d605fd1d050131f6</sys_package>
+            <sys_policy/>
+            <sys_scope display_value="inet_integra_helix">865051f5c3d87210d605fd1d050131f6</sys_scope>
+            <sys_update_name>sys_ui_section_168e75b5c3dc7210d605fd1d050131ac</sys_update_name>
+            <sys_updated_by>Juan_3444</sys_updated_by>
+            <sys_updated_on>2025-09-30 22:59:03</sys_updated_on>
+            <sys_user/>
+            <title>true</title>
+            <view display_value="Default view" name="NULL">Default view</view>
+            <view_name/>
+        </sys_ui_section>
+    </sys_ui_section>
+</record_update>
