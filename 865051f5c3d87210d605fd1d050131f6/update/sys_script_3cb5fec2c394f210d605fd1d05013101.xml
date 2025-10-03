@@ -1,0 +1,204 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update sys_domain="global" table="sys_script">
+    <sys_script action="INSERT_OR_UPDATE">
+        <abort_action>false</abort_action>
+        <access>package_private</access>
+        <action_delete>false</action_delete>
+        <action_insert>true</action_insert>
+        <action_query>false</action_query>
+        <action_update>false</action_update>
+        <active>true</active>
+        <add_message>false</add_message>
+        <advanced>true</advanced>
+        <change_fields>false</change_fields>
+        <client_callable>false</client_callable>
+        <collection>sys_attachment</collection>
+        <condition/>
+        <description/>
+        <execute_function>false</execute_function>
+        <filter_condition table="sys_attachment">table_name=incident^EQ<item endquery="false" field="table_name" goto="false" newquery="false" operator="=" or="false" value="incident"/>
+            <item endquery="true" field="" goto="false" newquery="false" operator="=" or="false" value=""/>
+        </filter_condition>
+        <is_rest>false</is_rest>
+        <message/>
+        <name>inet_envia_adjunto_helix</name>
+        <order>200</order>
+        <priority>100</priority>
+        <rest_method/>
+        <rest_method_text/>
+        <rest_service/>
+        <rest_service_text/>
+        <rest_variables/>
+        <role_conditions/>
+        <script><![CDATA[(function executeRule(current /* sys_attachment */) {
+  try {
+    // ========== Guardas/propiedades ==========
+    // ON/OFF por property (default ON)
+    if (gs.getProperty('inet.helix.attach.enabled', 'true') !== 'true') return;
+
+    // Tamaño máximo en MB (opcional). Default 25MB
+    var maxMb = parseInt(gs.getProperty('inet.helix.attach.max_mb', '25'), 10);
+    if (isNaN(maxMb) || maxMb <= 0) maxMb = 25;
+    var maxBytes = maxMb * 1024 * 1024;
+
+    // Base URL parametrizable por property
+    var baseUrl = gs.getProperty('inet.helix.base_url', 'https://inetum-dev-restapi.onbmc.com');
+
+    // ========== 1) Solo incident ==========
+    if (String(current.table_name) !== 'incident') return;
+
+    // ========== 2) Incidente origen ==========
+    var inc = new GlideRecord('incident');
+    if (!inc.get(String(current.table_sys_id))) {
+      bit('Incidente no encontrado', null, '', current.file_name, 'sys_id=' + current.table_sys_id, '');
+      return;
+    }
+
+    // ========== 3) Leer bytes adjunto ==========
+    var gsa = new GlideSysAttachment();
+    var bytes = gsa.getBytes(current);              // crudo
+    if (!bytes || bytes.length === 0) {
+      bit('SIN BYTES (adjunto vacío)', inc, '', current.file_name, '', '');
+      return;
+    }
+    if (bytes.length > maxBytes) {
+      bit('Adjunto supera límite', inc, '', current.file_name, 'size=' + bytes.length + 'B; max=' + maxBytes + 'B', '');
+      return;
+    }
+
+    // ========== 4) Login Helix (JWT) ==========
+    var tok = new sn_ws.RESTMessageV2('inet_helix_token', 'Remedy dev token');
+    tok.setStringParameterNoEscape('v_user', gs.getProperty('inet.helix.user'));
+    tok.setStringParameterNoEscape('v_pass', gs.getProperty('inet.helix.pass'));
+    tok.setLogLevel('all');
+    var tokRes = tok.execute();
+    var token = (tokRes.getBody() || '').trim();
+
+    if (tokRes.getStatusCode() !== 200 || !token) {
+      bit('FALLO login Helix', inc, '', current.file_name, 'status=' + tokRes.getStatusCode(), tokRes.getBody());
+      return;
+    }
+
+    // ========== 5) Enviar nota con adjunto (multipart BINARIO) ==========
+    var resp = postNoteWithAttachment({
+      baseUrl: baseUrl,
+      jwt: token,                                              // Authorization: <token>  (sin AR-JWT)
+      fileName: String(current.file_name),
+      mime: String(current.content_type || 'application/octet-stream'),
+      bytes: bytes,
+      attachField: 'Attachment_01',                            // campo de NotesForm
+      entryValues: {
+        number: String(inc.number),
+        comments: 'Notas de texto con archivos adjuntos',
+        sys_id: String(inc.sys_id),
+        Attachment_01: String(current.file_name)               // visible en la nota
+      }
+    });
+
+    bit('RESPUESTA nota Helix', inc, '', current.file_name, 'status=' + resp.status, resp.body);
+
+  } catch (e) {
+    bit('EXCEPCIÓN BR sys_attachment', null, '', (current && current.file_name) || '', '', e.message);
+    gs.error('[BR sys_attachment→Helix] ' + e.message);
+  }
+
+  // =====================================================================
+  // Helper: envía un multipart/form-data en BINARIO para evitar corrupción
+  // =====================================================================
+function postNoteWithAttachment(p) {
+  var boundary = '----WebKitFormBoundary' + Math.random().toString(36).substr(2, 16);
+  var nl = '\r\n';
+
+  // Parte JSON
+  var partJson = ''
+    + '--' + boundary + nl
+    + 'Content-Disposition: form-data; name="entry"' + nl
+    + 'Content-Type: application/json' + nl + nl
+    + JSON.stringify({ values: p.entryValues || {} }) + nl;
+
+  // Escapar comillas en nombre de archivo
+  var safeFileName = (p.fileName || 'file.bin').replace(/"/g, '\\"');
+
+  // ✅ Convertir bytes a base64 (usando GlideBase64)
+  var base64Data = GlideBase64.encode(p.bytes);
+
+  // Parte archivo (con base64)
+  var partHdr = ''
+    + '--' + boundary + nl
+    + 'Content-Disposition: form-data; name="attach-' + p.attachField + '"; filename="' + safeFileName + '"' + nl
+    + 'Content-Type: ' + (p.mime || 'application/octet-stream') + nl
+    + 'Content-Transfer-Encoding: base64' + nl + nl
+    + base64Data + nl;
+
+  var closing = nl + '--' + boundary + '--' + nl;
+  var body = partJson + partHdr + closing;
+
+  // Configurar llamada REST
+  var msg = new sn_ws.RESTMessageV2();
+  msg.setEndpoint('https://inetum-dev-restapi.onbmc.com/api/arsys/v1/entry/INET:FS_NotesForm?fields=values(Request%20ID,comments,Attachment_01)');
+  msg.setHttpMethod('POST');
+  msg.setRequestBody(body);
+
+  // Headers
+  msg.setRequestHeader('Authorization', p.jwt);
+  msg.setRequestHeader('Cookie', 'AR-JWT=' + p.jwt);
+  msg.setRequestHeader('Content-Type', 'multipart/form-data; boundary=' + boundary);
+  msg.setRequestHeader('Accept', '*/*');
+
+  msg.setLogLevel('all');
+  var res = msg.execute();
+
+  return {
+    status: res.getStatusCode(),
+    body: res.getBody() || ''
+  };
+}
+
+  // ======================================================
+  // Helper: registro en bitácora u_inet_bitacora (traza)
+  // ======================================================
+  function bit(msg, incRec, reqId, file, extra, body) {
+    try {
+      var gr = new GlideRecord('u_inet_bitacora');
+      gr.initialize();
+      gr.u_incidente     = incRec ? String(incRec.number) : '';
+      gr.u_sysid         = incRec ? String(incRec.sys_id) : '';
+      gr.u_requestid     = reqId || '';
+      gr.u_descripcion   = '[' + msg + '] file=' + (file || '') + (extra ? ('; ' + extra) : '');
+      gr.u_response_body = body || '';
+      gr.insert();
+    } catch (x) {
+      // no-op: no romper ejecución por fallas de bitácora
+    }
+  }
+})(current);]]></script>
+        <sys_class_name>sys_script</sys_class_name>
+        <sys_created_by>Juan_3444</sys_created_by>
+        <sys_created_on>2025-10-01 21:40:52</sys_created_on>
+        <sys_domain>global</sys_domain>
+        <sys_domain_path>/</sys_domain_path>
+        <sys_id>3cb5fec2c394f210d605fd1d05013101</sys_id>
+        <sys_mod_count>14</sys_mod_count>
+        <sys_name>inet_envia_adjunto_helix</sys_name>
+        <sys_overrides/>
+        <sys_package display_value="inet_integra_helix" source="865051f5c3d87210d605fd1d050131f6">865051f5c3d87210d605fd1d050131f6</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="inet_integra_helix">865051f5c3d87210d605fd1d050131f6</sys_scope>
+        <sys_update_name>sys_script_3cb5fec2c394f210d605fd1d05013101</sys_update_name>
+        <sys_updated_by>Juan_3444</sys_updated_by>
+        <sys_updated_on>2025-10-02 22:16:36</sys_updated_on>
+        <template/>
+        <when>async_always</when>
+    </sys_script>
+    <sys_translated_text action="delete_multiple" query="documentkey=3cb5fec2c394f210d605fd1d05013101"/>
+    <sys_es_latest_script action="INSERT_OR_UPDATE">
+        <id>3cb5fec2c394f210d605fd1d05013101</id>
+        <sys_created_by>Juan_3444</sys_created_by>
+        <sys_created_on>2025-10-01 21:40:52</sys_created_on>
+        <sys_id>7e36f2c2c394f210d605fd1d050131c4</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_updated_by>Juan_3444</sys_updated_by>
+        <sys_updated_on>2025-10-01 21:40:52</sys_updated_on>
+        <table>sys_script</table>
+        <use_es_latest>true</use_es_latest>
+    </sys_es_latest_script>
+</record_update>

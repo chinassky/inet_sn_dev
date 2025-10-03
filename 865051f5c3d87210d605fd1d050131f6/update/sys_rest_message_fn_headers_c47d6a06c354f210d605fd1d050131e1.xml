@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="sys_rest_message_fn_headers">
+    <sys_rest_message_fn_headers action="INSERT_OR_UPDATE">
+        <name>Content-Type</name>
+        <rest_message_function display_value="post_note_with_attach">1abc224ac354f210d605fd1d0501318a</rest_message_function>
+        <sys_class_name>sys_rest_message_fn_headers</sys_class_name>
+        <sys_created_by>Juan_3444</sys_created_by>
+        <sys_created_on>2025-10-01 21:03:17</sys_created_on>
+        <sys_id>c47d6a06c354f210d605fd1d050131e1</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name>Content-Type</sys_name>
+        <sys_package display_value="inet_integra_helix" source="865051f5c3d87210d605fd1d050131f6">865051f5c3d87210d605fd1d050131f6</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="inet_integra_helix">865051f5c3d87210d605fd1d050131f6</sys_scope>
+        <sys_update_name>sys_rest_message_fn_headers_c47d6a06c354f210d605fd1d050131e1</sys_update_name>
+        <sys_updated_by>Juan_3444</sys_updated_by>
+        <sys_updated_on>2025-10-01 21:03:17</sys_updated_on>
+        <value>multipart/form-data; boundary=${v_boundary}</value>
+    </sys_rest_message_fn_headers>
+</record_update>

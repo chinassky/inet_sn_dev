@@ -79,14 +79,36 @@
         requestId = String(j.values['Request ID']);
     } catch (ignore) { /* respuesta no JSON; se guarda completa en bitácora */ }
 
-    // --- 5) Registrar en bitácora (incluye response completo) ---
+    // --- 5) Registrar creación en bitácora ---
     insertBitacora(current, requestId, creBody, desc);
+
+// --- 6) (NUEVO) Enviar adjuntos de ORIGEN a NotesForm ---
+try {
+  // Pequeño delay inicial (2s) para esperar a que sys_attachment se inserte
+  try { Packages.java.lang.Thread.sleep(9000); } catch (ignore) {}
+
+  sendInitialAttachmentsToHelix({
+    jwt: token,
+    incident: current,
+    baseUrl: gs.getProperty('inet.helix.base_url', 'https://inetum-dev-restapi.onbmc.com'),
+    enabled: gs.getProperty('inet.helix.attach.enabled', 'true') === 'true',
+    maxMb: parseInt(gs.getProperty('inet.helix.attach.max_mb', '25'), 10) || 25,
+    noteComment: 'Adjunto inicial desde ServiceNow',
+    retries: 3,
+    waitMs: 2000
+  });
+} catch (e2) {
+  insertBitacora(current, requestId, 'Excepción adjuntos iniciales: ' + e2.message, desc);
+}
+
 
   } catch (ex) {
     insertBitacora(current, '', 'Excepción: ' + ex.message, current.short_description);
   }
 
-  // Helper: inserta registro en u_inet_bitacora
+  // ------------------------------------------------------------------
+  // Helper: inserta registro en u_inet_bitacora (tu bitácora existente)
+  // ------------------------------------------------------------------
   function insertBitacora(inc, reqId, resp, descVal) {
     try {
       var gr = new GlideRecord('u_inet_bitacora');
@@ -101,6 +123,135 @@
       gs.error('[INET BR→Helix] Error insertando bitácora: ' + e.message);
     }
   }
+
+  // ----------------------------------------------------------------------------------------
+  // NUEVO: envía adjuntos que ya existen al momento de crear el incidente (adjuntos de origen)
+  // - Idempotencia: marca inet.helix.attach.sent.<sys_attachment.sys_id>=1 para no duplicar con BR sys_attachment
+  // - Reintentos: cubre la posible carrera de commit entre insert del incidente y de sus adjuntos
+  // ----------------------------------------------------------------------------------------
+  function sendInitialAttachmentsToHelix(opts) {
+    if (!opts.enabled) return;
+
+    var jwt = opts.jwt;
+    var inc = opts.incident;
+    var baseUrl = opts.baseUrl;
+    var noteComment = opts.noteComment || 'Adjunto';
+    var maxBytes = (opts.maxMb || 25) * 1024 * 1024;
+    var retries = opts.retries || 2;
+    var waitMs = opts.waitMs || 1500;
+
+    var attempt = 0, foundAny = false;
+
+    while (attempt <= retries) {
+      var att = new GlideRecord('sys_attachment');
+      att.addQuery('table_name', 'incident');
+      att.addQuery('table_sys_id', String(inc.sys_id));
+      att.orderBy('sys_created_on');
+      att.query();
+
+      if (att.hasNext()) {
+        foundAny = true;
+
+        while (att.next()) {
+          var attachId = String(att.sys_id);
+
+          // Idempotencia contra reenvío (y contra la BR de sys_attachment extemporánea)
+          if (gs.getProperty('inet.helix.attach.sent.' + attachId) == '1') continue;
+
+          var gsa = new GlideSysAttachment();
+          var bytes = gsa.getBytes(att);
+
+          if (!bytes || bytes.length === 0) {
+            insertBitacora(inc, '', '[Adjunto origen] sin bytes: ' + att.file_name, noteComment);
+            continue;
+          }
+          if (bytes.length > maxBytes) {
+            insertBitacora(inc, '', '[Adjunto origen] supera límite (' + att.file_name + ') size=' + bytes.length + 'B', noteComment);
+            continue;
+          }
+
+          // Enviar a NotesForm usando el enfoque BASE64 (solución validada para evitar corrupción)
+          var resp = postNoteWithAttachment_Base64({
+            baseUrl: baseUrl,
+            jwt: jwt,
+            fileName: String(att.file_name),
+            mime: String(att.content_type || 'application/octet-stream'),
+            bytes: bytes,
+            attachField: 'Attachment_01',
+            entryValues: {
+              number: String(inc.number),
+              comments: noteComment,
+              sys_id: String(inc.sys_id),
+              Attachment_01: String(att.file_name)
+            }
+          });
+
+          insertBitacora(inc, '', '[RESPUESTA nota Helix ORIGEN] status=' + resp.status + ' file=' + att.file_name, resp.body || '');
+
+          // Marcar como enviado para no duplicar
+          gs.setProperty('inet.helix.attach.sent.' + attachId, '1');
+        }
+        break; // ya procesamos los encontrados
+      } else {
+        // Si aún no están disponibles, esperamos y reintentamos
+        attempt++;
+        if (attempt <= retries) {
+          try { Packages.java.lang.Thread.sleep(waitMs); } catch (ignore) {}
+        }
+      }
+    }
+
+    if (!foundAny) {
+      insertBitacora(inc, '', 'Sin adjuntos iniciales', noteComment);
+    }
+  }
+
+  // ---------------------------------------------------------------------------------
+  // Helper: multipart/form-data con archivo en BASE64 (evita corrupción JPG/PNG)
+  //  - Authorization: <token>  (SIN prefijo AR-JWT)
+  //  - Cookie: AR-JWT=<token>
+  //  - Endpoint: v1 + fields=values(Request ID)
+  // ---------------------------------------------------------------------------------
+  function postNoteWithAttachment_Base64(p) {
+    var boundary = '----WebKitFormBoundary' + Math.random().toString(36).substr(2, 16);
+    var nl = '\r\n';
+
+    // Parte JSON (entry)
+    var partJson = ''
+      + '--' + boundary + nl
+      + 'Content-Disposition: form-data; name="entry"' + nl
+      + 'Content-Type: application/json' + nl + nl
+      + JSON.stringify({ values: p.entryValues || {} }) + nl;
+
+    // Archivo en Base64
+    var safeFileName = (p.fileName || 'file.bin').replace(/"/g, '\\"');
+    var base64Data = GlideBase64.encode(p.bytes);
+
+    var partFile = ''
+      + '--' + boundary + nl
+      + 'Content-Disposition: form-data; name="attach-' + p.attachField + '"; filename="' + safeFileName + '"' + nl
+      + 'Content-Type: ' + (p.mime || 'application/octet-stream') + nl
+      + 'Content-Transfer-Encoding: base64' + nl + nl
+      + base64Data + nl;
+
+    var closing = nl + '--' + boundary + '--' + nl;
+    var body = partJson + partFile + closing;
+
+    var msg = new sn_ws.RESTMessageV2();
+    msg.setEndpoint(p.baseUrl + '/api/arsys/v1/entry/INET%3AFS_NotesForm?fields=values(Request%20ID)');
+    msg.setHttpMethod('POST');
+    msg.setRequestBody(body);
+
+    msg.setRequestHeader('Authorization', p.jwt);         // token "pelado"
+    msg.setRequestHeader('Cookie', 'AR-JWT=' + p.jwt);    // cookie AR-JWT
+    msg.setRequestHeader('Content-Type', 'multipart/form-data; boundary=' + boundary);
+    msg.setRequestHeader('Accept', '*/*');
+
+    msg.setLogLevel('all');
+    var res = msg.execute();
+    return { status: res.getStatusCode(), body: res.getBody() || '' };
+  }
+
 })(current, previous);
 ]]></script>
         <sys_class_name>sys_script</sys_class_name>
@@ -109,7 +260,7 @@
         <sys_domain>global</sys_domain>
         <sys_domain_path>/</sys_domain_path>
         <sys_id>17a839fdc39c7210d605fd1d05013150</sys_id>
-        <sys_mod_count>6</sys_mod_count>
+        <sys_mod_count>11</sys_mod_count>
         <sys_name>inet_envia_inc_helix</sys_name>
         <sys_overrides/>
         <sys_package display_value="inet_integra_helix" source="865051f5c3d87210d605fd1d050131f6">865051f5c3d87210d605fd1d050131f6</sys_package>
@@ -117,7 +268,7 @@
         <sys_scope display_value="inet_integra_helix">865051f5c3d87210d605fd1d050131f6</sys_scope>
         <sys_update_name>sys_script_17a839fdc39c7210d605fd1d05013150</sys_update_name>
         <sys_updated_by>Juan_3444</sys_updated_by>
-        <sys_updated_on>2025-09-30 23:39:31</sys_updated_on>
+        <sys_updated_on>2025-10-03 00:31:13</sys_updated_on>
         <template/>
         <when>async_always</when>
     </sys_script>
